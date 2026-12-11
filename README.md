@@ -68,10 +68,44 @@ height = 704
 
 标签条支持方向键、Home/End 切换（NSH `Tabs` 的行为），每个标签都有可读名称和关闭按钮。
 
+## 内置命令 `pumice`
+
+每个标签页的 shell 里都有 `pumice`，不需要另外安装：Pumice 启动时把它写进自己的数据目录
+（`$PUMICE_BIN_DIR`，否则 `$XDG_DATA_HOME/pumice/bin`，否则 `~/.local/share/pumice/bin`），
+并把该目录放在每个 shell 的 `PATH` 最前面。它只做一件事：把主流 AI CLI 与编辑器的安装命令
+收在一处，按平台挑对的那条。
+
+```sh
+pumice                          # 用法与全部预设
+pumice list ai                  # 只看 AI CLI（editors 同理）
+pumice info claude-code         # 一个预设的命令、别名、说明
+pumice install claude-code      # 先确认，再执行
+pumice install zed nvim -y      # 不再确认
+pumice install codex --dry-run  # 只打印命令
+```
+
+| 预设 | 别名 | 类别 |
+| --- | --- | --- |
+| `claude-code` | `claude` | AI CLI |
+| `codex` | `codex` | AI CLI |
+| `deepseek-harness` | `deepseek` `dsh` | AI CLI |
+| `mimo-code` | `mimo` | AI CLI |
+| `zed` | | 编辑器 |
+| `vscode` | `code` `vscode` | 编辑器 |
+| `nvim` | `neovim` | 编辑器 |
+| `vim` | | 编辑器 |
+| `emacs` | | 编辑器 |
+
+命令取自各家官方文档，按 `uname -s` 选 macOS（Homebrew 或官方脚本）或 Linux（官方脚本，
+或在 `nvim` / `vim` / `emacs` 上用 apt-get / dnf / pacman / zypper / apk）。已经装了的预设会跳过，
+`-f` 强制重装；Windows 暂不支持（内置命令是 POSIX `sh` 脚本）。预设表是
+`src/builtin/pumice.sh` 里的一段制表符分隔文本，改它就是改 `pumice install`。
+
 ## 目录
 
 ```
 src/
+  builtin/   内置命令：pumice.sh（安装预设）与写入数据目录、前置 PATH 的逻辑
   ghostty/   libghostty-vt 的 FFI 绑定与 TerminalEmulator 适配（核心）
   pty.rs     伪终端会话：启动 shell、读线程、写入、窗口大小
   app.rs     窗口：标签页、每个标签的 shell/终端状态、快捷键
@@ -86,6 +120,6 @@ DESIGN.md                     设计规范与动效清单
 
 ## 当前范围与已知限制
 
-MVP 已实现：单窗口、多标签页、Ghostty 终端核心、PTY、配置读取、主题（跟随系统浅色/深色）、快捷键、标题上报。
+MVP 已实现：单窗口、多标签页、Ghostty 终端核心、PTY、配置读取、主题（跟随系统浅色/深色）、快捷键、标题上报、内置 `pumice` 命令（AI CLI 与编辑器的安装预设）。
 
 未做（见 `docs/ARCHITECTURE.md` 的路线部分）：鼠标上报、Kitty 图形/图像协议、超链接、终端内搜索、分屏、多窗口、自定义 ANSI 调色板、连字（由 NSH 文本引擎决定）。

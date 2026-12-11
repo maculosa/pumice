@@ -66,6 +66,11 @@ impl PtySession {
         command.env("COLORTERM", "truecolor");
         command.env("TERM_PROGRAM", "Pumice");
         command.env("TERM_PROGRAM_VERSION", env!("CARGO_PKG_VERSION"));
+        // `pumice`, the app's built-in command, first in this shell's PATH.
+        if let Some(dir) = crate::builtin::install() {
+            let path = crate::builtin::path_with(&dir, std::env::var_os("PATH").as_deref());
+            command.env("PATH", path);
+        }
 
         let child = pty
             .slave
