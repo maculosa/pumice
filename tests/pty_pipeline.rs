@@ -17,12 +17,18 @@ fn a_program_runs_on_a_pty_and_its_output_reaches_the_terminal() -> Result<(), S
         &config,
         r#"
 shell = "/bin/sh"
-shell-args = ["-c", "printf 'pumice-ready\n'; IFS= read -r line; printf 'pumice-got:%s\n' \"$line\"; exec sleep 30"]
+shell-args = ["-c", "printf 'pumice-ready\n'; IFS= read -r line; printf 'pumice-got:%s\n' \"$line\"; p=$(command -v pumice); if [ \"$p\" = \"$PUMICE_BIN_DIR/pumice\" ]; then printf 'pumice-found:builtin\n'; else printf 'pumice-found:%s\n' \"$p\"; fi; exec sleep 30"]
 "#,
     )
     .map_err(|e| e.to_string())?;
+    // The built-in `pumice` command belongs in this test's own directory,
+    // not the user's.
+    let bin = dir.join("bin");
     // SAFETY: this test binary is a process of its own.
-    unsafe { std::env::set_var("PUMICE_CONFIG", &config) };
+    unsafe {
+        std::env::set_var("PUMICE_CONFIG", &config);
+        std::env::set_var("PUMICE_BIN_DIR", &bin);
+    }
 
     let mut app = Headless::start(EngineConfig::new(Root::of::<App>()))
         .map_err(|e| format!("{e:?}"))?;
@@ -35,6 +41,8 @@ shell-args = ["-c", "printf 'pumice-ready\n'; IFS= read -r line; printf 'pumice-
     app.press_key("i")?;
     app.press_key("return")?;
     app.wait_for("text:pumice-got:hi")?;
+    // Every shell Pumice starts has the built-in command on its PATH.
+    app.wait_for("text:pumice-found:builtin")?;
     let _ = std::fs::remove_dir_all(&dir);
     Ok(())
 }
