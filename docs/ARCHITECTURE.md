@@ -98,6 +98,9 @@ Pumice 不直接接触 GPU：绘制由 NSH 的 macOS 后端完成（原生视图
 - 配置：shell 与参数、回滚行数、字体、窗口尺寸；容错（坏配置不会挡住启动）
 - 主题：`theme.json`（shadcn cssVars，浅色/深色），所有界面颜色来自主题 token
 - 快捷键：`Cmd+T/W/1–9`、`Ctrl+Tab`、`Ctrl+Shift+Tab`
+- 内置命令 `pumice`：启动时写入数据目录（`src/builtin/`），在每个 shell 的 `PATH` 前置；
+  提供主流 AI CLI（Claude Code / Codex / DeepSeek Harness / MiMo Code）与编辑器
+  （Zed / VS Code / Neovim / Vim / Emacs）的安装预设，按平台选命令
 
 明确不在 MVP：鼠标上报、Kitty 图像、超链接、终端内搜索、分屏、多窗口、自定义 ANSI 调色板（NSH 视图当前使用内置 VS Code 调色板）、Tab 拖拽排序、Shell 集成（OSC 133 提示符标记已有数据，未用于 UI）。
 
