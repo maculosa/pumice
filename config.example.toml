@@ -1,0 +1,22 @@
+# Pumice 配置示例。复制到 ~/.config/pumice/config.toml。
+# 所有字段都可省略：省略即默认值。
+
+# 要运行的程序。省略时使用 $SHELL（macOS 上回退到 /bin/zsh）。
+# shell = "/bin/zsh"
+
+# 传给 shell 的参数。省略时，使用默认 shell 会以登录 shell 启动（-l）；
+# 自己指定 shell 时默认不传参数。
+# shell-args = ["-l"]
+
+# 屏幕上方保留的历史行数。
+scrollback = 10000
+
+[font]
+# 等宽字体族。省略时使用主题的 font-mono（系统中等宽字体）。
+# family = "JetBrains Mono"
+size = 13
+line-height = 18
+
+[window]
+width = 1024
+height = 704
