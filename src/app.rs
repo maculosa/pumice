@@ -244,8 +244,8 @@ pub fn App() -> impl IntoElement {
         .bg(move || theme().background)
         .text_color(move || theme().foreground)
         .flex_col()
-        .child(tab_strip(state.clone()))
-        .child(terminal_area(state))
+        .child(terminal_area(state.clone()))
+        .child(tab_strip(state))
 }
 
 /// The window's keyboard: tabs and their pages, as every terminal app has
@@ -323,21 +323,18 @@ fn tab_strip(state: Rc<TabsState>) -> impl IntoElement {
 /// The terminal itself: the active tab's, mounted while it is active.
 fn terminal_area(state: Rc<TabsState>) -> impl IntoElement {
     let active = state.active;
-    view()
-        .flex_1()
-        .min_h(px(0.0))
-        .child(each(
-            move || vec![active.get()],
-            |id| *id,
-            move |item: ReadSignal<u64>, _index: ReadSignal<usize>| {
-                let id = item.get();
-                let runtime = state.runtimes.borrow().get(&id).cloned();
-                match runtime {
-                    Some(runtime) => terminal_pane(state.clone(), id, runtime),
-                    None => view().into_element(),
-                }
-            },
-        ))
+    view().flex_1().min_h(px(0.0)).child(each(
+        move || vec![active.get()],
+        |id| *id,
+        move |item: ReadSignal<u64>, _index: ReadSignal<usize>| {
+            let id = item.get();
+            let runtime = state.runtimes.borrow().get(&id).cloned();
+            match runtime {
+                Some(runtime) => terminal_pane(state.clone(), id, runtime),
+                None => view().into_element(),
+            }
+        },
+    ))
 }
 
 /// One tab's terminal element: its own Ghostty state through context, its

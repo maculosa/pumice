@@ -1,9 +1,16 @@
 {
   "name": "Pumice",
-  "id": "com.maculosa.pumice",
+  "id": "cc.banmao.pumice",
   "version": "1.0.0",
   "build": 1,
   "rust": ".",
   "root": "App",
-  "theme": "theme.json"
+  "theme": "theme.json",
+  "appearance": "dark",
+  "window": {
+    "defaultSize": { "width": 880, "height": 600 },
+    "minSize": { "width": 640, "height": 420 },
+    "titleBar": { "style": "hidden", "height": 40 },
+    "restoreBounds": true
+  }
 }
